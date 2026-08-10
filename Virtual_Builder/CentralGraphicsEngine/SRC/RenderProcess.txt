@@ -1,0 +1,18 @@
+Renderer From entry:
+
+Register Geometry -> per object 1 Obj{handle, transform, UBOID} | handle = RenderObject{VertexID and IndexID}
+Add this object to list of draw commands with same parameters every app loop and the camera data and submit to renderer (renderer.submitDrawCommands)
+Renderer gets CamData -> goes through each obj  into ptr address
+Draw()
+    FrameResource{CommandPool, CommandBuffer, ImageSemaphore, RenderSemaphore, Fence}
+    Wait for fence to signal GPU finished task
+    Store the index of the next image from the Swapchain in imageIndex
+    Reset fence
+    Create submission struct for Graphics Queue
+    Reset and start recording Comand Buffer
+
+
+
+
+
+selection : find coords on screen for object if in bounds select???? 
