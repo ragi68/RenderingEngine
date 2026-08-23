@@ -19,6 +19,14 @@ namespace VBuild {
 		_indexBuffers.back()->upload(data, _deviceAlloc);
 		return static_cast<uint32_t>(_indexBuffers.size() - 1);
 	}
+	uint32_t BufferResourceManager::createMiscBuffer(uint32_t size, uint32_t count) {
+		_idBuffers.resize(count);
+		for (auto& b : _idBuffers) {
+			b = std::make_unique<Buffer<INT_32>>(_device);
+			b->createMiscBuffer(size);
+		}
+		return 0;
+	}
 
 	void BufferResourceManager::updateVertexBuffer(uint32_t id, const std::vector<Vertex>& data)
 	{

@@ -11,6 +11,10 @@ layout(binding=0) uniform UBO{
     mat4 proj;
 } ubo;
 
+layout(push_constant) uniform constant{
+    uint objID;
+} pushConstants;
+
 void main() {
     gl_Position = ubo.proj * ubo.view * ubo.model * vec4(vertexPos, 1.0);
     fragColor = vertexColor;

@@ -18,5 +18,8 @@ namespace VBuild {
 		};
 		bool depthTest = true;
 
+		bool enablePushConstants = true;
+		VkPushConstantRange pushConstants{};
+
 	};
 }

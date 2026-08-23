@@ -20,6 +20,8 @@ namespace VBuild {
 				_physicalDevice = device;
 				break;
 			}
+
+			if (deviceFeatures.independentBlend != VK_TRUE) std::cout << "independent blend not available";
 		}
 
 		QueueFamilyIndices indices;
@@ -51,6 +53,7 @@ namespace VBuild {
 		}
 
 		VkPhysicalDeviceFeatures pFeatures{};
+		pFeatures.independentBlend = VK_TRUE;
 
 		VkDeviceCreateInfo lDeviceInfo{};
 		lDeviceInfo.sType = VK_STRUCTURE_TYPE_DEVICE_CREATE_INFO;

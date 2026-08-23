@@ -144,6 +144,12 @@
     <ClInclude Include="SRC\RenderInterface\ClipSpace.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="SRC\Renderer\RendererResourceManager\FrameResources\IDBuffer.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="SRC\Renderer\BufferResourceManager\MiscTypeBuffers\MiscellaneousBuffers.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="SRC\Window\Window.cpp">
@@ -213,5 +219,9 @@
     <None Include="SRC\Renderer\Shaders\shader.frag" />
     <None Include="SRC\Renderer\Compiled_Shaders\shader_frag.spv" />
     <None Include="SRC\Renderer\Compiled_Shaders\shader_vert.spv" />
+  </ItemGroup>
+  <ItemGroup>
+    <Text Include="SRC\RenderPipelineDocumentation.txt" />
+    <Text Include="SRC\RenderProcess.txt" />
   </ItemGroup>
 </Project>

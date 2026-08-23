@@ -22,6 +22,10 @@ namespace VBuild {
 			VkDeviceSize offset = 0;
 			vkCmdBindIndexBuffer(_commandbuffer, buf, offset, VK_INDEX_TYPE_UINT32);
 		}
+
+		inline void pushConstants(VkShaderStageFlags flags, VkPipelineLayout layout, uint32_t offset, const void* vals) {
+			vkCmdPushConstants(_commandbuffer, layout, flags, offset, sizeof(uint32_t), vals);
+		}
 	
 		void begin();
 		void renderpassBegin(VkFramebuffer f, VkRenderPass p, VkExtent2D e);

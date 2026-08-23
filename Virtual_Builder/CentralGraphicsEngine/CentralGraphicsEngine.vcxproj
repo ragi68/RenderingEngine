@@ -32,12 +32,14 @@
     <ClInclude Include="SRC\Renderer\BufferResourceManager\MemoryAllocation\DescriptorPoolAllocator.h" />
     <ClInclude Include="SRC\Renderer\BufferResourceManager\MemoryAllocation\MemAlloc.h" />
     <ClInclude Include="SRC\Renderer\BufferResourceManager\MemoryAllocation\MemTypes.h" />
+    <ClInclude Include="SRC\Renderer\BufferResourceManager\MiscTypeBuffers\MiscellaneousBuffers.h" />
     <ClInclude Include="SRC\Renderer\RendererResourceManager\CommandBuffers\CommandBuffer.h" />
     <ClInclude Include="SRC\Renderer\RendererResourceManager\CommandPools\CommandPool.h" />
     <ClInclude Include="SRC\Renderer\Main\Debug\DebugUtil.h" />
     <ClInclude Include="SRC\Renderer\Main\Device\Device.h" />
     <ClInclude Include="SRC\Renderer\RendererResourceManager\FrameResources\framebuffer.h" />
     <ClInclude Include="SRC\Renderer\RendererResourceManager\FrameResources\FrameResources.h" />
+    <ClInclude Include="SRC\Renderer\RendererResourceManager\FrameResources\IDBuffer.h" />
     <ClInclude Include="SRC\Renderer\RendererResourceManager\RenderPipeline\pipeline.h" />
     <ClInclude Include="SRC\Renderer\RendererResourceManager\RenderPipeline\pipelinedescription.h" />
     <ClInclude Include="SRC\Renderer\Renderer.h" />
@@ -94,6 +96,10 @@
       <Outputs Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">"$(ProjectDir)SRC\Renderer\Compiled_Shaders\$(InputFileName).spv"</Outputs>
     </None>
     <None Include="SRC\Renderer\SRC\Compiled_Shaders\shader.spv" />
+  </ItemGroup>
+  <ItemGroup>
+    <Text Include="SRC\RenderPipelineDocumentation.txt" />
+    <Text Include="SRC\RenderProcess.txt" />
   </ItemGroup>
   <PropertyGroup Label="Globals">
     <VCProjectVersion>16.0</VCProjectVersion>

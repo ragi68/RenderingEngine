@@ -5,12 +5,14 @@
 #include "Renderer/BufferResourceManager/BufferResourceManager.h"
 #include "Camera/CameraData.h"
 #include "RenderInterface/DrawList.h"
+#include "EventSystem/SubEvents.h"
 
 #ifdef USING_GLFW
 #define GLFW_INCLUDE_VULKAN
 #include <GLFW/glfw3.h>
 #define GLFW_EXPOSE_NATIVE_WIN32
 #include <GLFW/glfw3native.h>
+
 #endif
 
 namespace VBuild {
@@ -30,6 +32,11 @@ namespace VBuild {
 		}
 
 		virtual bool onEvent(const Event& e) override {
+			if (e.GetEventType() == events::MOUSE_MOVE) {
+				const auto& event = static_cast<const MouseMoveEvent&>(e);
+				mousePos = event.getPos();
+			}
+
 			return true;
 		}
 
@@ -90,8 +97,11 @@ namespace VBuild {
 		const std::vector<events> _events = {
 			events::MOUSE_PRESS,
 			events::KEY_RELEASE,
-			events::WINDOW_RESIZE
+			events::WINDOW_RESIZE,
+			events::MOUSE_MOVE
 		};
+
+		std::pair<double, double> mousePos;
 
 	};
 }

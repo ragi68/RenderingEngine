@@ -1,5 +1,6 @@
 #include "renderpass.h"
 
+
 namespace VBuild {
 	Renderpass::Renderpass(Device& device, Swapchain& swapchain) : _device(device) {
 
@@ -42,22 +43,49 @@ namespace VBuild {
 		depthAttachmentRef.attachment = 1;
 		depthAttachmentRef.layout = VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL;
 
+		//ID attachment
+		VkAttachmentDescription idAttachment{};
+		idAttachment.format = VK_FORMAT_R32_UINT;
+		idAttachment.samples = VK_SAMPLE_COUNT_1_BIT;
+		idAttachment.loadOp = VK_ATTACHMENT_LOAD_OP_CLEAR;
+		idAttachment.storeOp = VK_ATTACHMENT_STORE_OP_STORE;
+		idAttachment.stencilLoadOp = VK_ATTACHMENT_LOAD_OP_DONT_CARE;
+		idAttachment.stencilStoreOp = VK_ATTACHMENT_STORE_OP_DONT_CARE;
+		idAttachment.initialLayout = VK_IMAGE_LAYOUT_UNDEFINED;
+		idAttachment.finalLayout = VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL;
+
+		VkAttachmentReference idAttachmentRef{};
+		idAttachmentRef.layout = VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL;
+		idAttachmentRef.attachment = 2;
+
+		//Subpass dependency to make sure that the pipeline correctly transitions from color write to transfer src write
+		VkSubpassDependency idDep{};
+		idDep.srcSubpass = 0;
+		idDep.dstSubpass = VK_SUBPASS_EXTERNAL;
+		idDep.srcStageMask = VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT;
+		idDep.srcAccessMask = VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT;
+		idDep.dstStageMask = VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL;
+		idDep.dstStageMask = VK_PIPELINE_STAGE_TRANSFER_BIT;
+		idDep.dstAccessMask = VK_ACCESS_TRANSFER_READ_BIT;
+
+		const VkAttachmentReference refs[] = { colorAttachmentRef, idAttachmentRef };
+
 		VkSubpassDescription subpass{};
 		subpass.pipelineBindPoint = VK_PIPELINE_BIND_POINT_GRAPHICS;
-		subpass.colorAttachmentCount = 1;
-		subpass.pColorAttachments = &colorAttachmentRef;
+		subpass.colorAttachmentCount = 2;
+		subpass.pColorAttachments = refs;
 		subpass.pDepthStencilAttachment = &depthAttachmentRef;
 
-		const VkAttachmentDescription attachments[] = { colorAttachment, depthAttachment };
-
+		const VkAttachmentDescription attachments[] = { colorAttachment, depthAttachment, idAttachment };
+		const VkSubpassDependency dependencies[] = { dependencyInfo, idDep };
 		VkRenderPassCreateInfo renderPassInfo{};
 		renderPassInfo.sType = VK_STRUCTURE_TYPE_RENDER_PASS_CREATE_INFO;
-		renderPassInfo.attachmentCount = 2;
+		renderPassInfo.attachmentCount = 3;
 		renderPassInfo.pAttachments = attachments;
 		renderPassInfo.subpassCount = 1;
 		renderPassInfo.pSubpasses = &subpass;
-		renderPassInfo.dependencyCount = 1;
-		renderPassInfo.pDependencies = &dependencyInfo;
+		renderPassInfo.dependencyCount = 2;
+		renderPassInfo.pDependencies = dependencies;
 
 		if (vkCreateRenderPass(_device.device(), &renderPassInfo, nullptr, &_renderpass) != VK_SUCCESS)
 			throw std::runtime_error("failed to create render pass!");

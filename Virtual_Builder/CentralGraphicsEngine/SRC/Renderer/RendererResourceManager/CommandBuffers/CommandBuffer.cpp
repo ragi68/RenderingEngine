@@ -37,10 +37,12 @@ namespace VBuild {
 		renderPassInfo.framebuffer = f;
 		renderPassInfo.renderArea.offset = { 0, 0 };
 		renderPassInfo.renderArea.extent = e;
-		VkClearValue clearValues[2];
+		VkClearValue clearValues[3];
 		clearValues[0] = { {{0.0f, 0.0f, 0.0f, 1.0f}} };
 		clearValues[1].depthStencil = { 1.0f, 0 };
-		renderPassInfo.clearValueCount = 2;
+		clearValues[2].color.uint32[0] = 0xFFFFFFFF;
+
+		renderPassInfo.clearValueCount = 3;
 		renderPassInfo.pClearValues = clearValues;
 		vkCmdBeginRenderPass(_commandbuffer, &renderPassInfo, VK_SUBPASS_CONTENTS_INLINE);
 	}

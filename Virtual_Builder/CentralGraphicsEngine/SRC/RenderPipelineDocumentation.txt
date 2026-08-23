@@ -1,0 +1,15 @@
+Def. RenderPass: A Renderpass Obj. is a collection of subpasses, resources called attachments, and dependencies 
+that decide the order of executed subpasses. Also describes how attachments are used in a specified subpass. (VkRenderPass)
+
+Def. Attachment description: A description of an attachment giving format, sampling, and how it is used at the beginning 
+and end of the render pass. (VkAttachmentDescription)
+
+Def. Subpass: A phase of rendering that reads and writes a subset of the attachments in a render pass. Rendering commands 
+are recorded into a particular subpass of a render pass instance.
+
+Def. Subpass Description: A description of attachments used in that subpass involved in its execution. Can read from input attachments
+and write to output attachments. 
+
+Note the renderpass is Image agnostic. Image views and dimensions are described in the FrameBuffer
+
+Note that for attachments, attachments can be added to the same renderpass IF it doesn't collide in functionality with another attachment. 

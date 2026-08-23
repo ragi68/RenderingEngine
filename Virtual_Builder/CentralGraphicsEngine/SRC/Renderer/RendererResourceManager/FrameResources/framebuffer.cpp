@@ -4,21 +4,23 @@
 namespace VBuild {
 	framebuffer::framebuffer(Device& device, Renderpass& renderpass, Swapchain& swapchain) : 
 		_device(device),
-		_depBuf(device, swapchain.getExtent())
+		_depBuf(device, swapchain.getExtent()),
+		_idBuf(device, swapchain.getExtent())
 	{
 		createFrameBuffers(device, renderpass, swapchain);
 	}
 	void framebuffer::createFrameBuffers(Device& device, Renderpass& renderpass, Swapchain& swapchain)
 	{
 		_depBuf.recreateDepthBuffer(swapchain.getExtent());
+		_idBuf.recreateIDBuffer(swapchain.getExtent());
 		_frameBuffers.resize(swapchain.getImageViews().size());
 		for (size_t i = 0; i < swapchain.getImageViews().size(); i++) {
 			//change to array in abstraction for extendability
-			const VkImageView attachments[] = {swapchain.getImageViews()[i], _depBuf.getView()};
+			const VkImageView attachments[] = {swapchain.getImageViews()[i], _depBuf.getView(), _idBuf.getView()};
 
 			VkFramebufferCreateInfo framebufferInfo{};
 			framebufferInfo.sType = VK_STRUCTURE_TYPE_FRAMEBUFFER_CREATE_INFO;
-			framebufferInfo.attachmentCount = 2;
+			framebufferInfo.attachmentCount = 3;
 			framebufferInfo.pAttachments = attachments;
 			framebufferInfo.renderPass = renderpass.getRenderPass();
 			framebufferInfo.layers = 1;

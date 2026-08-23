@@ -1,15 +1,1 @@
-﻿  hood.cpp
-C:\Program Files (x86)\Windows Kits\10\Include\10.0.26100.0\shared\minwindef.h(130,9): warning C4005: 'APIENTRY': macro redefinition
-  (compiling source file 'SRC/hood.cpp')
-      C:\GLFW\glfw-3.4\include\GLFW\glfw3.h(123,11):
-      see previous definition of 'APIENTRY'
-  
-C:\Prototypes\VirtualBuilder\RenderingEngine\Virtual_Builder\CentralGraphicsEngine\SRC\SceneManager\SceneManager.h(46,10): warning C4240: nonstandard extension used: access to 'VBuild::SceneManager::Object' now defined to be 'private', previously it was defined to be 'public'
-  (compiling source file 'SRC/hood.cpp')
-      C:\Prototypes\VirtualBuilder\RenderingEngine\Virtual_Builder\CentralGraphicsEngine\SRC\SceneManager\SceneManager.h(9,10):
-      see declaration of 'VBuild::SceneManager::Object'
-  
-C:\Prototypes\VirtualBuilder\RenderingEngine\Virtual_Builder\CentralGraphicsEngine\SRC\SceneManager\SceneManager.h(41,30): warning C4267: 'return': conversion from 'size_t' to 'uint32_t', possible loss of data
-  (compiling source file 'SRC/hood.cpp')
-  
-  CentralEngineHood.vcxproj -> C:\Prototypes\VirtualBuilder\RenderingEngine\Virtual_Builder\bin\Debugx64\CentralEngineHood\CentralEngineHood.exe
+﻿  CentralEngineHood.vcxproj -> C:\Prototypes\VirtualBuilder\RenderingEngine\Virtual_Builder\bin\Debugx64\CentralEngineHood\CentralEngineHood.exe

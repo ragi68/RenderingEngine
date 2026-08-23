@@ -5,6 +5,7 @@
 #include "Renderer/Main/Device/Device.h"
 #include "Renderer/BufferResourceManager/UniformBuffer/DescriptorSet.h"
 #include "Renderer/BufferResourceManager/MemoryAllocation/MemAlloc.h"
+#include "Renderer/BufferResourceManager/MiscTypeBuffers/MiscellaneousBuffers.h"
 #include <type_traits>
 #include <concepts>
 #include <optional>
@@ -24,9 +25,11 @@ namespace VBuild {
 	template <typename T>
 	concept IndexBuffer = std::is_same_v<T, uint32_t>;
 
+	template <typename T>
+	concept MiscBuffer = std::is_same_v<T, INT_32>;
 
 	template<typename T>
-	concept BufferType = VertexBuffer<T> || UniformBuffer<T> || IndexBuffer<T>;
+	concept BufferType = VertexBuffer<T> || UniformBuffer<T> || IndexBuffer<T> || MiscBuffer<T>;
 
 	template<BufferType T>
 	class Buffer {
@@ -57,6 +60,32 @@ namespace VBuild {
 
 		void update(const T& data) requires UniformBuffer<T> {
 			memcpy(ptr, &data, sizeof(T));
+		}
+
+		void createMiscBuffer(uint32_t size) requires MiscBuffer<T> {
+			VkBufferCreateInfo bufInfo{};
+			bufInfo.sType = VK_STRUCTURE_TYPE_BUFFER_CREATE_INFO;
+			bufInfo.size = size;
+			bufInfo.sharingMode = VK_SHARING_MODE_EXCLUSIVE;
+			bufInfo.usage = VK_BUFFER_USAGE_TRANSFER_DST_BIT;
+
+			vkCreateBuffer(device.device(), &bufInfo, nullptr, &buf);
+
+			VkMemoryRequirements memReqs;
+			vkGetBufferMemoryRequirements(device.device(), buf, &memReqs);
+
+			VkMemoryAllocateInfo allocInfo{};
+			VkDeviceMemory alloc;
+			allocInfo.sType = VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO;
+			allocInfo.allocationSize = memReqs.size;
+			allocInfo.memoryTypeIndex = device.findMemoryType(memReqs.memoryTypeBits,
+				VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT);
+			vkAllocateMemory(device.device(), &allocInfo, nullptr, &alloc);
+
+			vkBindBufferMemory(device.device(), buf, alloc, 0);
+
+			vkMapMemory(device.device(), alloc, 0, size, 0, &ptr);
+
 		}
 
 		void upload(const std::vector<T>& data, MemAlloc<MemTypes::DEVICE>& dev_alloc) requires VertexBuffer<T> || IndexBuffer<T> {
@@ -162,6 +191,8 @@ namespace VBuild {
 		VkBuffer getHandle() const { return buf; };
 
 		size_t getSize() const { return count; };
+
+		inline void* getMappedPtr() requires MiscBuffer<T> { return ptr; }
 
 		inline VkDescriptorSet getSet() const requires UniformBuffer<T> {
 			return _descriptorSet->getSet();

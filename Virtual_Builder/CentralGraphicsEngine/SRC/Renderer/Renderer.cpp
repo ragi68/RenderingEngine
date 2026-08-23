@@ -94,15 +94,25 @@ namespace VBuild {
 		manager = std::make_unique<RenderResourceManager>(_devices.value(), *_surfaceKHR, win, desc);
 		manager.get()->createFrameResources();
 
+		bufManager->createMiscBuffer(sizeof(uint32_t), FRAMES_IN_FLIGHT);
+
 		fragShader.destroyModule();
 		vertShader.destroyModule();
 	}
 
 	void Renderer::draw(const drawList& list) {
+
 		// Grab this frame-in-flight's command buffer and CPU/GPU sync fence.
 		auto& cmd = manager.get()->getFramesInFlight()[current_frame].commandBuffer;
 		const auto& fence = manager.get()->getFramesInFlight()[current_frame].fence;
+
 		fence.wait();
+
+		uint32_t pickedID;
+		std::memcpy(&pickedID, bufManager->getMiscBuffer(current_frame).getMappedPtr(), sizeof(uint32_t));
+		if (pickedID != 0xFFFFFFFF) {
+			std::cout << pickedID;
+		}
 
 		/* 
 		   Acquire the next available swapchain image to render into.
@@ -176,7 +186,6 @@ namespace VBuild {
 		else if (res2 != VK_SUCCESS && res2 != VK_SUBOPTIMAL_KHR) {
 			throw std::runtime_error("fail!");
 		}
-
 	}
 	void Renderer::recordCommandBuffer(const drawList& list, FrameResource& frame, uint32_t imageIndex) {
 		auto& cmd = frame.commandBuffer;
@@ -184,7 +193,7 @@ namespace VBuild {
 		// start recording command buffer
 		cmd.begin();
 
-		//begin renderpass for specific fframebuffer image
+		//begin renderpass for specific framebuffer image
 		cmd.renderpassBegin(manager.get()->getFramebuffer().getFrameBuffer()[imageIndex],
 			manager.get()->getRenderpass().getRenderPass(), manager.get()->getSwapchain().getExtent());
 
@@ -199,14 +208,42 @@ namespace VBuild {
 			cmd.bindVertexBuffer(bufManager->getVertexBuffer(obj.handle.obj.vertexID).getHandle());
 			cmd.bindIndexBuffer(bufManager->getIndexBuffer(obj.handle.obj.indexID).getHandle());
 			cmd.bindDescriptorSet(manager->getPipeline().getLayout(), bufManager->getUniformBuffer(obj.uboID).getSet());
+
+			cmd.pushConstants(VK_SHADER_STAGE_VERTEX_BIT | VK_SHADER_STAGE_FRAGMENT_BIT,
+				manager->getPipeline().getLayout(),0 , &(obj.uboID));
 			vkCmdDrawIndexed(frame.commandBuffer.getCommandBuffer(),
 				(uint32_t)bufManager->getIndexBuffer(obj.handle.obj.indexID).getSize(), 1, 0, 0, 0);
 		}
 
+		
 		//end render pass 
 		vkCmdEndRenderPass(frame.commandBuffer.getCommandBuffer());
+
+		int32_t x = std::clamp<int32_t>(static_cast<int32_t>(mousePos.first), 0, static_cast<int32_t>(manager.get()->getSwapchain().getExtent().width) - 1);
+		int32_t y = std::clamp<int32_t>(static_cast<int32_t>(mousePos.second), 0, static_cast<int32_t>(manager.get()->getSwapchain().getExtent().height) - 1);
+		VkBufferImageCopy region{};
+		region.bufferOffset = 0;
+		region.bufferRowLength = 0;   // tightly packed
+		region.bufferImageHeight = 0;
+		region.imageSubresource = { VK_IMAGE_ASPECT_COLOR_BIT, 0, 0, 1 };
+		region.imageOffset = { static_cast<int32_t>(mousePos.first), static_cast<int32_t>(mousePos.second), 0 };
+		region.imageExtent = { 1, 1, 1 };
+
+		vkCmdCopyImageToBuffer(
+			cmd.getCommandBuffer(),
+			manager->getFramebuffer().getIDBuffer().getImage(),
+			VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL,
+			bufManager->getMiscBuffer(current_frame).getHandle(),   
+			1,
+			&region
+		);
+
+
+
 		if (vkEndCommandBuffer(frame.commandBuffer.getCommandBuffer()) != VK_SUCCESS)
 			ERR("failed to record command buffer!");
+
+		
 	}
 
 	Renderer::~Renderer() {
