@@ -36,7 +36,10 @@ namespace VBuild {
 				const auto& event = static_cast<const MouseMoveEvent&>(e);
 				mousePos = event.getPos();
 			}
-
+			else if (e.GetEventType() == events::MOUSE_PRESS) {
+				const auto& event = static_cast<const MousePressEvent&>(e);
+				if (event.getButton() == 0 && pickedID != 0xFFFFFFFF) std::cout << pickedID;
+			}
 			return true;
 		}
 
@@ -84,9 +87,7 @@ namespace VBuild {
 		std::unique_ptr<SurfaceKHR> _surfaceKHR;
 		std::optional<Device> _devices;
 		
-		const int FRAMES_IN_FLIGHT = 2;
-		uint32_t current_frame = 0;
-
+		
 		std::unique_ptr<RenderResourceManager> manager;
 		std::unique_ptr<BufferResourceManager> bufManager;
 
@@ -102,6 +103,11 @@ namespace VBuild {
 		};
 
 		std::pair<double, double> mousePos;
+
+		const int FRAMES_IN_FLIGHT = 2;
+		uint32_t current_frame = 0;
+		
+		uint32_t pickedID;
 
 	};
 }

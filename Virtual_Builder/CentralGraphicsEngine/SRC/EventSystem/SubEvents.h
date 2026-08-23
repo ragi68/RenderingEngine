@@ -40,6 +40,8 @@ namespace VBuild {
 		EVENT(MOUSE_PRESS);
 		EVENT_CAT((MOUSE | INPUT));
 
+		inline uint32_t getButton() const { return button; }
+
 	private:
 		uint32_t button;
 	};

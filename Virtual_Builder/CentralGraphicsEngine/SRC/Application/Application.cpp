@@ -22,7 +22,7 @@ namespace VBuild {
 		
 		GeometryHandle h1 = _sceneManager->registerGeometry(cubeVerts, cubeIndices);
 		
-		for (int i = 1; i < 100; i++) {
+		for (int i = 1; i <= 100; i++) {
 			glm::mat4 t = glm::translate(glm::mat4(1.0f), glm::vec3(i * 1.5f, 0.0f, 0.0f));
 			_sceneManager->addObject(h1, t);
 		}

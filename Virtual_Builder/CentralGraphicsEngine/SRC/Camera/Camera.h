@@ -25,7 +25,12 @@ namespace VBuild {
 		virtual bool onEvent(const Event& e) override {
 			switch (e.GetEventType()) {
 			case MOUSE_PRESS: {
-				_isOrbiting = !_isOrbiting;
+				const auto& event = static_cast<const MousePressEvent&>(e);
+				if (event.getButton() == 0)
+					_isOrbiting = !_isOrbiting;
+				else
+					_isPanning = !_isPanning;
+
 				break;
 			}
 			case MOUSE_MOVE: {
@@ -38,7 +43,7 @@ namespace VBuild {
 			}
 			case MOUSE_SCROLL: {
 				const auto& event = static_cast<const MouseScrollEvent&>(e);
-				distance = glm::clamp(distance - (float)event.getYOffset() * 0.5f, 1.0f, 50.0f);
+				distance = glm::max(distance - (float)event.getYOffset() * 0.5f, 0.01f);
 				break;
 			}
 			case WINDOW_RESIZE: {
@@ -55,6 +60,16 @@ namespace VBuild {
 				pitch += deltaY * sensitivity;
 				pitch = glm::clamp(pitch, -89.0f, 89.0f);
 			}
+			else if (_isPanning) {
+				glm::vec3 position = getPosition();
+				glm::vec3 forward = glm::normalize(target - position);
+				glm::vec3 right = glm::normalize(glm::cross(forward, glm::vec3(0.0f, 1.0f, 0.0f)));
+				glm::vec3 up = glm::cross(right, forward);
+
+				float panSpeed = distance * panSensitivity;
+				target -= right * deltaX * panSpeed;
+				target += up * deltaY * panSpeed;
+			}
 			deltaX = 0.0f;
 			deltaY = 0.0f;
 			return true;
@@ -66,12 +81,16 @@ namespace VBuild {
 			return proj;
 		}
 
-		glm::mat4 getView() const {
+		glm::vec3 getPosition() const {
 			float x = distance * cos(glm::radians(pitch)) * cos(glm::radians(yaw));
 			float y = distance * sin(glm::radians(pitch));
 			float z = distance * cos(glm::radians(pitch)) * sin(glm::radians(yaw));
+			return target + glm::vec3(x, y, z);
+		}
 
-			glm::vec3 position = target + glm::vec3(x, y, z);
+
+		glm::mat4 getView() const {
+			glm::vec3 position = getPosition();
 			return glm::lookAt(position, target, glm::vec3(0.0f, 1.0f, 0.0f));
 		}
 
@@ -96,6 +115,8 @@ namespace VBuild {
 		};
 
 		bool _isOrbiting = false;
+		bool _isPanning = false;
+
 		float yaw = 0.0f;
 		float pitch = 0.0f;
 		float distance = 3.0f;
@@ -109,6 +130,7 @@ namespace VBuild {
 		float deltaX = 0.0f;
 		float deltaY = 0.0f;
 
+		float panSensitivity = 0.01f;
 
 	};
 }

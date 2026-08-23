@@ -106,14 +106,10 @@ namespace VBuild {
 		auto& cmd = manager.get()->getFramesInFlight()[current_frame].commandBuffer;
 		const auto& fence = manager.get()->getFramesInFlight()[current_frame].fence;
 
+		//wait for being able to bopy the pickedID...
 		fence.wait();
 
-		uint32_t pickedID;
 		std::memcpy(&pickedID, bufManager->getMiscBuffer(current_frame).getMappedPtr(), sizeof(uint32_t));
-		if (pickedID != 0xFFFFFFFF) {
-			std::cout << pickedID;
-		}
-
 		/* 
 		   Acquire the next available swapchain image to render into.
 		   Signals imageSemaphore once the image is actually ready to be written.
@@ -226,7 +222,7 @@ namespace VBuild {
 		region.bufferRowLength = 0;   // tightly packed
 		region.bufferImageHeight = 0;
 		region.imageSubresource = { VK_IMAGE_ASPECT_COLOR_BIT, 0, 0, 1 };
-		region.imageOffset = { static_cast<int32_t>(mousePos.first), static_cast<int32_t>(mousePos.second), 0 };
+		region.imageOffset = { x, y, 0 };
 		region.imageExtent = { 1, 1, 1 };
 
 		vkCmdCopyImageToBuffer(
